@@ -1,8 +1,9 @@
 package models
 
 import (
-	"github.com/yancarlodev/event-booking/db"
 	"time"
+
+	"github.com/yancarlodev/event-booking/db"
 )
 
 type Event struct {
@@ -11,7 +12,7 @@ type Event struct {
 	Description string    `binding:"required"`
 	Location    string    `binding:"required"`
 	dateTime    time.Time `binding:"required"`
-	UserId      int
+	UserId      int64
 }
 
 func (e *Event) Save() error {
@@ -62,4 +63,79 @@ func GetAllEvents() ([]Event, error) {
 	}
 
 	return events, nil
+}
+
+func GetEventById(id int64) (*Event, error) {
+	query := "SELECT * FROM events WHERE id = ?"
+	row := db.DB.QueryRow(query, id)
+
+	var event Event
+	err := row.Scan(&event.Id, &event.Name, &event.Description, &event.Location, &event.dateTime, &event.UserId)
+	if err != nil {
+		return nil, err
+	}
+
+	return &event, nil
+}
+
+func (e *Event) Update() error {
+	query := `
+	UPDATE events 
+	SET name=?, description=?, location=?, dateTime=?
+	WHERE id=?
+	`
+
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(e.Name, e.Description, e.Location, e.dateTime, e.Id)
+
+	return err
+}
+
+func (e *Event) Delete() error {
+	query := "DELETE FROM events WHERE id = ?"
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(e.Id)
+
+	return err
+}
+
+func (e *Event) Register(userId int64) error {
+	query := `
+	INSERT INTO registrations(userId, eventId)
+	VALUES (?, ?)
+	`
+
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(e.Id, userId)
+
+	return err
+}
+
+func (e *Event) Unregister(userId int64) error {
+	query := "DELETE FROM registrations WHERE userId = ? AND eventId = ?"
+
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(userId, e.Id)
+
+	return err
 }

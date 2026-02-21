@@ -1,0 +1,56 @@
+@host=https://srcrer.duckdns.org/code/proxy/8081
+@session=e5a61eba137a71d3ef790b1efbfbd94b6154a60fc70c01f81751bb1e4dba3e4f
+@authToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImV4YW1wbGUxQG1haWwuY29tIiwiZXhwIjoxNzcxNjEwMTEwLCJ1c2VySWQiOjJ9.JddNAeWndXR-CQvl2wxLLMccvDlIA0DY0VZDq6dww34
+
+GET {{host}}/events
+Cookie: session={{session}};
+
+###
+
+GET {{host}}/events/1
+
+###
+
+POST {{host}}/events
+content-type: application/json
+Cookie: session={{session}};
+Authorization: {{authToken}}
+
+{
+  "name": "Gophercon",
+  "description": "Golang conference",
+  "location": "Cascavel",
+  "datetime": "2025-01-01T00:00:00.000Z"
+}
+
+###
+
+PUT {{host}}/events/1
+content-type: application/json
+
+{
+  "name": "Gophercon updated",
+  "description": "Golang conference updated",
+  "location": "Cascavel updated",
+  "datetime": "2025-01-01T00:00:00.000Z"
+}
+
+###
+
+DELETE {{host}}/events/5
+Cookie: session={{session}};
+Authorization: {{authToken}}
+
+###
+
+POST {{host}}/events/4/register
+Cookie: session={{session}};
+Authorization: {{authToken}}
+
+###
+
+DELETE {{host}}/events/4/register
+Cookie: session={{session}};
+Authorization: {{authToken}}
+
+###

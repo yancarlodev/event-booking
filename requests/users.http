@@ -1,0 +1,21 @@
+@host=https://srcrer.duckdns.org/code/proxy/8081/
+@session=e5a61eba137a71d3ef790b1efbfbd94b6154a60fc70c01f81751bb1e4dba3e4f
+
+POST {{host}}/signup
+content-type: application/json
+
+{
+  "email": "example2@mail.com",
+  "password": "Example@123"
+}
+
+###
+
+POST {{host}}/login
+content-type: application/json
+Cookie: session={{session}};
+
+{
+  "email": "example1@mail.com",
+  "password": "Example@123"
+}
